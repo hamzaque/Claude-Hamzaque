@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useMemo, Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import Experience from './components/Experience'
 import Overlay from './components/Overlay'
@@ -9,6 +9,7 @@ export default function App() {
   const [loaded, setLoaded] = useState(false)
   const [started, setStarted] = useState(false)
   const [section, setSection] = useState(0)
+  const isMobile = useMemo(() => window.innerWidth < 768, [])
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 2000)
@@ -64,7 +65,7 @@ export default function App() {
       <div className="fixed inset-0 z-0">
         <Canvas
           camera={{ position: [0, 2, 28], fov: 55, near: 0.1, far: 200 }}
-          dpr={[1, 1.5]}
+          dpr={isMobile ? [1, 1] : [1, 1.5]}
           gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         >
           <color attach="background" args={['#020208']} />

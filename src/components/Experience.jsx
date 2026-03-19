@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useState, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
@@ -7,7 +7,18 @@ import FloatingParticles from './FloatingParticles'
 import FloatingGeometry from './FloatingGeometry'
 import GridFloor from './GridFloor'
 
+function useIsMobile() {
+  const [mobile, setMobile] = useState(window.innerWidth < 768)
+  useEffect(() => {
+    const handler = () => setMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return mobile
+}
+
 export default function Experience({ started, section }) {
+  const isMobile = useIsMobile()
   const mouse = useRef({ x: 0, y: 0 })
 
   // Camera travels through a vast space
@@ -57,16 +68,16 @@ export default function Experience({ started, section }) {
       <pointLight position={[5, 8, -55]} intensity={0.6} color="#ff3366" distance={20} />
 
       {/* Deep starfield background */}
-      <Starfield count={6000} />
+      <Starfield count={isMobile ? 2000 : 6000} />
 
-      {/* Particle layers — different colors at different depths */}
-      <FloatingParticles count={2500} spread={140} color="#8b5cf6" />
-      <FloatingParticles count={1500} spread={100} color="#00d4ff" />
-      <FloatingParticles count={800} spread={80} color="#00ff88" />
+      {/* Particle layers — reduced on mobile */}
+      <FloatingParticles count={isMobile ? 800 : 2500} spread={140} color="#8b5cf6" />
+      <FloatingParticles count={isMobile ? 500 : 1500} spread={100} color="#00d4ff" />
+      {!isMobile && <FloatingParticles count={800} spread={80} color="#00ff88" />}
 
-      {/* Expansive grid floors at different levels */}
-      <GridFloor size={250} yPos={-6} color="#8b5cf6" />
-      <GridFloor size={200} yPos={20} color="#00d4ff" />
+      {/* Expansive grid floors */}
+      <GridFloor size={isMobile ? 150 : 250} yPos={-6} color="#8b5cf6" />
+      {!isMobile && <GridFloor size={200} yPos={20} color="#00d4ff" />}
 
       {/* Geometry spread across the entire journey */}
       {/* === ZONE 1: Home (z ~20-30) === */}
@@ -128,40 +139,50 @@ export default function Experience({ started, section }) {
       </Float>
 
       {/* === Distant landmarks visible throughout === */}
-      <Float speed={0.2} rotationIntensity={0.1} floatIntensity={0.3}>
-        <FloatingGeometry position={[30, 15, -20]} geometry="dodecahedron" color="#8b5cf6" scale={4} speed={0.15} />
-      </Float>
-      <Float speed={0.15} rotationIntensity={0.08} floatIntensity={0.2}>
-        <FloatingGeometry position={[-35, 20, -45]} geometry="icosahedron" color="#00d4ff" scale={5} speed={0.1} />
-      </Float>
+      {!isMobile && (
+        <>
+          <Float speed={0.2} rotationIntensity={0.1} floatIntensity={0.3}>
+            <FloatingGeometry position={[30, 15, -20]} geometry="dodecahedron" color="#8b5cf6" scale={4} speed={0.15} />
+          </Float>
+          <Float speed={0.15} rotationIntensity={0.08} floatIntensity={0.2}>
+            <FloatingGeometry position={[-35, 20, -45]} geometry="icosahedron" color="#00d4ff" scale={5} speed={0.1} />
+          </Float>
+        </>
+      )}
 
-      {/* Orbiting ring systems at different locations */}
+      {/* Orbiting ring systems */}
       <group position={[0, 0, 15]}>
         <OrbitingRing radius={8} speed={0.08} color="#8b5cf6" />
-        <OrbitingRing radius={12} speed={-0.05} color="#00d4ff" />
+        {!isMobile && <OrbitingRing radius={12} speed={-0.05} color="#00d4ff" />}
       </group>
       <group position={[0, 6, -5]}>
         <OrbitingRing radius={10} speed={0.06} color="#00ff88" />
-        <OrbitingRing radius={15} speed={-0.03} color="#ff3366" />
+        {!isMobile && <OrbitingRing radius={15} speed={-0.03} color="#ff3366" />}
       </group>
-      <group position={[-5, 10, -40]}>
-        <OrbitingRing radius={6} speed={0.1} color="#8b5cf6" />
-        <OrbitingRing radius={9} speed={-0.07} color="#00d4ff" />
-      </group>
-      <group position={[0, 14, -55]}>
-        <OrbitingRing radius={14} speed={0.04} color="#00ff88" />
-        <OrbitingRing radius={20} speed={-0.025} color="#ff3366" />
-      </group>
+      {!isMobile && (
+        <>
+          <group position={[-5, 10, -40]}>
+            <OrbitingRing radius={6} speed={0.1} color="#8b5cf6" />
+            <OrbitingRing radius={9} speed={-0.07} color="#00d4ff" />
+          </group>
+          <group position={[0, 14, -55]}>
+            <OrbitingRing radius={14} speed={0.04} color="#00ff88" />
+            <OrbitingRing radius={20} speed={-0.025} color="#ff3366" />
+          </group>
+        </>
+      )}
 
-      <ConnectingLines />
+      {!isMobile && <ConnectingLines />}
 
       <EffectComposer>
-        <Bloom
-          intensity={1.2}
-          luminanceThreshold={0.15}
-          luminanceSmoothing={0.9}
-          mipmapBlur
-        />
+        {!isMobile && (
+          <Bloom
+            intensity={1.2}
+            luminanceThreshold={0.15}
+            luminanceSmoothing={0.9}
+            mipmapBlur
+          />
+        )}
         <Vignette darkness={0.6} offset={0.3} />
       </EffectComposer>
     </>
