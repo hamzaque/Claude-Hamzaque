@@ -40,7 +40,7 @@ export default function App() {
     const handleWheel = (e) => {
       if (wheelCooldown) return
       wheelCooldown = true
-      setTimeout(() => { wheelCooldown = false }, 1000)
+      setTimeout(() => { wheelCooldown = false }, 1200)
       if (e.deltaY > 30) setSection(s => Math.min(s + 1, 3))
       else if (e.deltaY < -30) setSection(s => Math.max(s - 1, 0))
     }
@@ -63,12 +63,12 @@ export default function App() {
 
       <div className="fixed inset-0 z-0">
         <Canvas
-          camera={{ position: [0, 0, 8], fov: 50 }}
-          dpr={[1, 2]}
-          gl={{ antialias: true, alpha: false }}
+          camera={{ position: [0, 2, 28], fov: 55, near: 0.1, far: 200 }}
+          dpr={[1, 1.5]}
+          gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         >
-          <color attach="background" args={['#050510']} />
-          <fog attach="fog" args={['#050510', 8, 30]} />
+          <color attach="background" args={['#020208']} />
+          <fog attach="fog" args={['#020208', 30, 100]} />
           <Suspense fallback={null}>
             <Experience started={started} section={section} />
           </Suspense>

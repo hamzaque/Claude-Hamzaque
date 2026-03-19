@@ -2,78 +2,86 @@ import { useRef, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
-export default function FloatingParticles({ count = 2000 }) {
-  const meshRef = useRef()
+// All animation on GPU — zero JS per-frame cost
+const vertexShader = `
+  attribute float aSize;
+  attribute float aPhase;
+  uniform float uTime;
+  varying float vAlpha;
 
-  const { positions, colors, scales, velocities } = useMemo(() => {
+  void main() {
+    vec3 pos = position;
+    pos.x += sin(uTime * 0.08 + aPhase * 6.28) * 1.5;
+    pos.y += cos(uTime * 0.12 + aPhase * 3.14) * 1.0;
+    pos.z += sin(uTime * 0.05 + aPhase * 9.42) * 0.8;
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    float dist = -mvPosition.z;
+    gl_PointSize = aSize * (300.0 / max(dist, 1.0));
+    gl_Position = projectionMatrix * mvPosition;
+
+    vAlpha = smoothstep(120.0, 20.0, dist) * smoothstep(0.5, 3.0, dist);
+  }
+`
+
+const fragmentShader = `
+  varying float vAlpha;
+  uniform vec3 uColor;
+
+  void main() {
+    float d = length(gl_PointCoord - vec2(0.5));
+    if (d > 0.5) discard;
+    float glow = smoothstep(0.5, 0.0, d);
+    gl_FragColor = vec4(uColor, glow * vAlpha * 0.7);
+  }
+`
+
+export default function FloatingParticles({ count = 3000, spread = 120, color = '#8b5cf6' }) {
+  const ref = useRef()
+
+  const { positions, sizes, phases } = useMemo(() => {
     const positions = new Float32Array(count * 3)
-    const colors = new Float32Array(count * 3)
-    const scales = new Float32Array(count)
-    const velocities = new Float32Array(count * 3)
-
-    const palette = [
-      new THREE.Color('#a78bfa'),
-      new THREE.Color('#7c3aed'),
-      new THREE.Color('#22d3ee'),
-      new THREE.Color('#f472b6'),
-      new THREE.Color('#c4b5fd'),
-    ]
+    const sizes = new Float32Array(count)
+    const phases = new Float32Array(count)
 
     for (let i = 0; i < count; i++) {
       const i3 = i * 3
-      positions[i3] = (Math.random() - 0.5) * 30
-      positions[i3 + 1] = (Math.random() - 0.5) * 20
-      positions[i3 + 2] = (Math.random() - 0.5) * 30 - 5
-
-      const color = palette[Math.floor(Math.random() * palette.length)]
-      colors[i3] = color.r
-      colors[i3 + 1] = color.g
-      colors[i3 + 2] = color.b
-
-      scales[i] = Math.random() * 0.03 + 0.005
-
-      velocities[i3] = (Math.random() - 0.5) * 0.002
-      velocities[i3 + 1] = (Math.random() - 0.5) * 0.002
-      velocities[i3 + 2] = (Math.random() - 0.5) * 0.001
+      positions[i3] = (Math.random() - 0.5) * spread
+      positions[i3 + 1] = (Math.random() - 0.5) * spread * 0.5
+      positions[i3 + 2] = (Math.random() - 0.5) * spread - spread * 0.2
+      sizes[i] = Math.random() * 4 + 0.5
+      phases[i] = Math.random()
     }
 
-    return { positions, colors, scales, velocities }
-  }, [count])
+    return { positions, sizes, phases }
+  }, [count, spread])
 
-  const dummy = useMemo(() => new THREE.Object3D(), [])
+  const uniforms = useMemo(() => ({
+    uTime: { value: 0 },
+    uColor: { value: new THREE.Color(color) },
+  }), [color])
 
   useFrame((state) => {
-    if (!meshRef.current) return
-    const time = state.clock.getElapsedTime()
-
-    for (let i = 0; i < count; i++) {
-      const i3 = i * 3
-
-      positions[i3] += velocities[i3] + Math.sin(time * 0.5 + i) * 0.0005
-      positions[i3 + 1] += velocities[i3 + 1] + Math.cos(time * 0.3 + i) * 0.0005
-      positions[i3 + 2] += velocities[i3 + 2]
-
-      // Wrap around
-      for (let j = 0; j < 3; j++) {
-        const bound = j === 2 ? 15 : (j === 1 ? 10 : 15)
-        if (positions[i3 + j] > bound) positions[i3 + j] = -bound
-        if (positions[i3 + j] < -bound) positions[i3 + j] = bound
-      }
-
-      dummy.position.set(positions[i3], positions[i3 + 1], positions[i3 + 2])
-      const pulse = 1 + Math.sin(time * 2 + i * 0.1) * 0.3
-      dummy.scale.setScalar(scales[i] * pulse)
-      dummy.updateMatrix()
-      meshRef.current.setMatrixAt(i, dummy.matrix)
+    if (ref.current) {
+      ref.current.material.uniforms.uTime.value = state.clock.getElapsedTime()
     }
-
-    meshRef.current.instanceMatrix.needsUpdate = true
   })
 
   return (
-    <instancedMesh ref={meshRef} args={[null, null, count]}>
-      <sphereGeometry args={[1, 6, 6]} />
-      <meshBasicMaterial color="#a78bfa" transparent opacity={0.6} />
-    </instancedMesh>
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
+        <bufferAttribute attach="attributes-aSize" count={count} array={sizes} itemSize={1} />
+        <bufferAttribute attach="attributes-aPhase" count={count} array={phases} itemSize={1} />
+      </bufferGeometry>
+      <shaderMaterial
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
   )
 }

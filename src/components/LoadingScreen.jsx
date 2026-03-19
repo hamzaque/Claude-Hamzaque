@@ -17,7 +17,7 @@ export default function LoadingScreen({ loaded, started, onStart }) {
 
   useEffect(() => {
     if (started) {
-      const timer = setTimeout(() => setVisible(false), 1200)
+      const timer = setTimeout(() => setVisible(false), 1400)
       return () => clearTimeout(timer)
     }
   }, [started])
@@ -26,18 +26,18 @@ export default function LoadingScreen({ loaded, started, onStart }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-void transition-opacity duration-1000 ${started ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center transition-opacity duration-1200 ${started ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+      style={{ background: '#020208' }}
     >
-      <div className="relative mb-12">
-        <div className="text-[120px] md:text-[180px] font-display font-800 leading-none tracking-tighter text-transparent"
-          style={{
-            WebkitTextStroke: '1px rgba(167, 139, 250, 0.3)',
-          }}
+      <div className="relative mb-14">
+        <div
+          className="text-[140px] md:text-[220px] font-display font-800 leading-none tracking-tighter text-transparent"
+          style={{ WebkitTextStroke: '1.5px rgba(139, 92, 246, 0.25)' }}
         >
           HQ
         </div>
         <div
-          className="absolute inset-0 text-[120px] md:text-[180px] font-display font-800 leading-none tracking-tighter text-accent"
+          className="absolute inset-0 text-[140px] md:text-[220px] font-display font-800 leading-none tracking-tighter text-electric"
           style={{
             clipPath: `inset(0 ${100 - progress}% 0 0)`,
             transition: 'clip-path 0.3s ease-out',
@@ -47,24 +47,23 @@ export default function LoadingScreen({ loaded, started, onStart }) {
         </div>
       </div>
 
-      <div className="w-48 h-[1px] bg-surface mb-4 overflow-hidden">
+      <div className="w-56 h-[2px] bg-surface mb-5 overflow-hidden">
         <div
-          className="h-full bg-accent transition-all duration-300 ease-out"
+          className="h-full bg-electric transition-all duration-300 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <p className="font-mono text-xs text-muted tracking-[0.3em] uppercase mb-8">
-        {loaded ? 'Ready' : 'Initializing experience'}
+      <p className="text-[11px] text-muted tracking-[0.4em] uppercase mb-10">
+        {loaded ? 'Ready to explore' : 'Initializing experience'}
       </p>
 
       {loaded && !started && (
         <button
           onClick={onStart}
-          className="group relative px-8 py-3 border border-accent/30 text-accent font-mono text-sm tracking-[0.2em] uppercase cursor-pointer bg-transparent hover:border-accent/60 transition-all duration-500"
+          className="group relative px-12 py-5 border-2 border-electric/40 text-electric text-sm tracking-[0.25em] uppercase cursor-pointer bg-transparent hover:border-electric hover:bg-electric/10 transition-all duration-400"
         >
-          <span className="relative z-10">Enter</span>
-          <div className="absolute inset-0 bg-accent/5 group-hover:bg-accent/10 transition-colors duration-500" />
+          <span className="relative z-10 font-bold">Enter</span>
         </button>
       )}
     </div>
