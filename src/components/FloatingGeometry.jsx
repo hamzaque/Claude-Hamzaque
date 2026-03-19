@@ -19,9 +19,9 @@ export default function FloatingGeometry({ position, geometry, color, scale = 1,
   useFrame((state) => {
     if (!meshRef.current) return
     const t = state.clock.getElapsedTime() * speed
-    meshRef.current.rotation.x = t * 0.12
-    meshRef.current.rotation.y = t * 0.08
-    meshRef.current.rotation.z = t * 0.05
+    meshRef.current.rotation.x = t * 0.15
+    meshRef.current.rotation.y = t * 0.1
+    meshRef.current.rotation.z = t * 0.07
   })
 
   return (
@@ -29,10 +29,10 @@ export default function FloatingGeometry({ position, geometry, color, scale = 1,
       <meshStandardMaterial
         color={color}
         emissive={color}
-        emissiveIntensity={0.6}
+        emissiveIntensity={1.2}
         wireframe
         transparent
-        opacity={0.4}
+        opacity={0.55}
       />
     </mesh>
   )

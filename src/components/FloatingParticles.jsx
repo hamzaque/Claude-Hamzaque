@@ -32,7 +32,7 @@ const fragmentShader = `
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
     float glow = smoothstep(0.5, 0.0, d);
-    gl_FragColor = vec4(uColor, glow * vAlpha * 0.7);
+    gl_FragColor = vec4(uColor, glow * vAlpha * 0.9);
   }
 `
 

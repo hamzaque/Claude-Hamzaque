@@ -59,13 +59,14 @@ export default function Experience({ started, section }) {
 
   return (
     <>
-      {/* Lighting — bolder, more dramatic */}
-      <ambientLight intensity={0.08} />
-      <directionalLight position={[10, 10, 10]} intensity={0.4} color="#8b5cf6" />
-      <directionalLight position={[-10, 5, -20]} intensity={0.3} color="#00d4ff" />
-      <pointLight position={[0, 5, 10]} intensity={0.8} color="#7c3aed" distance={30} />
-      <pointLight position={[0, 3, -30]} intensity={0.5} color="#00ff88" distance={25} />
-      <pointLight position={[5, 8, -55]} intensity={0.6} color="#ff3366" distance={20} />
+      {/* Lighting — dramatic and bold */}
+      <ambientLight intensity={0.12} />
+      <directionalLight position={[10, 10, 10]} intensity={0.6} color="#8b5cf6" />
+      <directionalLight position={[-10, 5, -20]} intensity={0.5} color="#00d4ff" />
+      <pointLight position={[0, 5, 10]} intensity={1.2} color="#7c3aed" distance={40} />
+      <pointLight position={[0, 3, -30]} intensity={0.8} color="#00ff88" distance={35} />
+      <pointLight position={[5, 8, -55]} intensity={0.9} color="#ff3366" distance={30} />
+      <pointLight position={[-15, 10, -15]} intensity={0.6} color="#00ff88" distance={25} />
 
       {/* Deep starfield background */}
       <Starfield count={isMobile ? 2000 : 6000} />
@@ -177,13 +178,13 @@ export default function Experience({ started, section }) {
       <EffectComposer>
         {!isMobile && (
           <Bloom
-            intensity={1.2}
-            luminanceThreshold={0.15}
-            luminanceSmoothing={0.9}
+            intensity={1.8}
+            luminanceThreshold={0.1}
+            luminanceSmoothing={0.8}
             mipmapBlur
           />
         )}
-        <Vignette darkness={0.6} offset={0.3} />
+        <Vignette darkness={0.5} offset={0.25} />
       </EffectComposer>
     </>
   )
@@ -240,7 +241,7 @@ function Starfield({ count = 6000 }) {
             float d = length(gl_PointCoord - vec2(0.5));
             if (d > 0.5) discard;
             float glow = smoothstep(0.5, 0.0, d);
-            gl_FragColor = vec4(0.9, 0.9, 1.0, glow * vAlpha * 0.5);
+            gl_FragColor = vec4(0.9, 0.95, 1.0, glow * vAlpha * 0.7);
           }
         `}
         uniforms={uniforms}
@@ -263,8 +264,8 @@ function OrbitingRing({ radius, speed, color }) {
 
   return (
     <mesh ref={ref}>
-      <torusGeometry args={[radius, 0.008, 16, 128]} />
-      <meshBasicMaterial color={color} transparent opacity={0.2} />
+      <torusGeometry args={[radius, 0.015, 16, 128]} />
+      <meshBasicMaterial color={color} transparent opacity={0.35} />
     </mesh>
   )
 }
@@ -317,7 +318,7 @@ function ConnectingLines() {
         <bufferAttribute attach="attributes-position" count={lineCount * 2} array={positions} itemSize={3} />
         <bufferAttribute attach="attributes-color" count={lineCount * 2} array={colors} itemSize={3} />
       </bufferGeometry>
-      <lineBasicMaterial vertexColors transparent opacity={0.1} />
+      <lineBasicMaterial vertexColors transparent opacity={0.2} />
     </lineSegments>
   )
 }
