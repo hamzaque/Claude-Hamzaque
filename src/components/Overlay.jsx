@@ -57,10 +57,42 @@ const clients = ['Rolls-Royce Marine', 'Cisco', 'DNB', 'Avinor', 'Cognite', 'DNV
 export default function Overlay({ section, setSection }) {
   return (
     <div className="relative z-10">
-      <HeroSection active={section === 0} onExplore={() => setSection(1)} />
-      <WorkSection active={section === 1} />
-      <AboutSection active={section === 2} />
-      <ContactSection active={section === 3} />
+      <SectionWrapper active={section === 0}>
+        <HeroSection active={section === 0} onExplore={() => setSection(1)} />
+      </SectionWrapper>
+      <SectionWrapper active={section === 1}>
+        <WorkSection active={section === 1} />
+      </SectionWrapper>
+      <SectionWrapper active={section === 2}>
+        <AboutSection active={section === 2} />
+      </SectionWrapper>
+      <SectionWrapper active={section === 3}>
+        <ContactSection active={section === 3} />
+      </SectionWrapper>
+    </div>
+  )
+}
+
+function SectionWrapper({ active, children }) {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (active) {
+      setVisible(true)
+    } else {
+      const timer = setTimeout(() => setVisible(false), 600)
+      return () => clearTimeout(timer)
+    }
+  }, [active])
+
+  if (!visible && !active) return null
+
+  return (
+    <div
+      className="transition-opacity duration-500"
+      style={{ opacity: active ? 1 : 0 }}
+    >
+      {children}
     </div>
   )
 }
@@ -81,7 +113,7 @@ function HeroSection({ active, onExplore }) {
   return (
     <section
       ref={ref}
-      className={`fixed inset-0 flex flex-col items-center justify-center px-6 transition-all duration-700 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      className={`fixed inset-0 flex flex-col items-center justify-center px-6 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
       <div className="max-w-4xl mx-auto text-center">
         <p data-animate className="font-mono text-xs tracking-[0.4em] uppercase text-accent mb-6">
@@ -146,7 +178,7 @@ function WorkSection({ active }) {
   return (
     <section
       ref={ref}
-      className={`fixed inset-0 flex items-center justify-center px-6 transition-all duration-700 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      className={`fixed inset-0 flex items-center justify-center px-6 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
       <div className="max-w-6xl w-full mx-auto">
         <div data-animate className="flex items-center gap-4 mb-8">
@@ -231,7 +263,7 @@ function AboutSection({ active }) {
   return (
     <section
       ref={ref}
-      className={`fixed inset-0 flex items-center justify-center px-6 transition-all duration-700 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      className={`fixed inset-0 flex items-center justify-center px-6 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
       <div className="max-w-4xl mx-auto">
         <div data-animate className="flex items-center gap-4 mb-12">
@@ -312,7 +344,7 @@ function ContactSection({ active }) {
   return (
     <section
       ref={ref}
-      className={`fixed inset-0 flex items-center justify-center px-6 transition-all duration-700 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      className={`fixed inset-0 flex items-center justify-center px-6 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
       <div className="max-w-3xl mx-auto text-center">
         <p data-animate className="font-mono text-xs tracking-[0.4em] uppercase text-accent mb-8">
